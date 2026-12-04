@@ -91,8 +91,20 @@ html.e2e header{top:var(--e2t)}
 html.e2e body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--e2t);background:#0f766e;z-index:7}
 html.e2e nav{padding-bottom:var(--e2b)}
 @media print{html.e2e body{padding:0}html.e2e body::before{display:none}}
+</style><style id="v888">
+@media print{
+#pa.pph table{table-layout:fixed;width:100%;font-size:10pt}
+#pa.pph th{font-size:9.5pt;padding:3px 2px!important;text-align:center;white-space:normal}
+#pa.pph td{height:var(--rh,9mm);padding:0 3px!important;text-align:center;white-space:nowrap;overflow:hidden;font-size:10pt;background:none!important;font-weight:400;opacity:1!important}
+#pa.pph td:nth-child(2){text-align:left;white-space:normal;line-height:1.15;font-size:9.5pt}
+#pa.pph tr.cd td{font-style:italic;color:#555!important}
+#pa.pph tr:first-child th:nth-child(1){width:4.5%}#pa.pph tr:first-child th:nth-child(2){width:23%}#pa.pph tr:first-child th:nth-child(3){width:10.5%}#pa.pph tr:first-child th:nth-child(4){width:8.5%}
+#pa.pph tr:first-child th:nth-child(n+5){width:7.64%}
+#pa.pph .pnt{font-size:8.5pt;line-height:1.4;margin:6px 0;text-align:left}
+#pa.pph .sig div{width:auto;flex:0 0 auto}
+}
 </style></head><body>
-<header><b id="ttl">Roster Farmasi</b><span id="ver" class="tag" style="margin:0 6px">v8.8.7</span><select id="usr" onchange="U=this.value;try{localStorage.setItem('u',U)}catch(e){};go(tab)"></select></header>
+<header><b id="ttl">Roster Farmasi</b><span id="ver" class="tag" style="margin:0 6px">v8.8.8</span><select id="usr" onchange="U=this.value;try{localStorage.setItem('u',U)}catch(e){};go(tab)"></select></header>
 <main id="v"></main><nav id="nv"></nav><div id="m"></div><div id="tl"><div id="tr"></div><div id="tp"></div><div id="ta"></div><div id="th">👆</div><div id="tc"></div></div><div id="pa"></div>
 <script>
 const DADM=['Hasidah','Afiq','Khairul','Zaharin'],ADM=DADM.slice(),MS=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],DN=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
@@ -643,6 +655,17 @@ if(!nc&&!S.ph.includes(nd)){await api('holidays?on_conflict=day',{method:'POST',
 if(!wasCond&&!S.planRows.some(r=>!r.conditional&&r.ph_date==od)&&S.ph.includes(od)){await api('holidays?day=eq.'+od,{method:'DELETE'});S.ph=S.ph.filter(d=>d!=od)}
 cl();R()}catch(e){alert('Could not save: '+e.message)}};
 const _rbG=rBuilder;rBuilder=function(){if(BPH&&PHG){phgRender();return}_rbG();if(BPH){const b=$('v').querySelector('button');if(b)b.insertAdjacentHTML('afterend','<button class="p" style="width:100%;margin-bottom:8px" onclick="phgOpen()">➕ Jana pelan tahun baharu (cth. 2027)</button>')}};
+/* v8.8.8: Cetak Jadual Tugas Hari Kelepasan Am (tahunan), A4 penuh */
+function phPrt(){const yr=PHY,R0=(S.planRows||[]).filter(r=>String(r.ph_date).startsWith(yr));if(!R0.length){alert('Tiada jadual untuk dicetak.');return}
+const t=document.createElement('div');t.innerHTML=phTbl(R0,yr,false);t.querySelectorAll('.hl').forEach(e=>e.removeAttribute('class'));
+const hd=t.firstElementChild,tb=t.querySelector('table'),nt=t.querySelector('.tag');if(!tb)return;
+[...tb.rows].slice(1).forEach(r=>{if(/opacity/.test(r.getAttribute('style')||''))r.className='cd';r.removeAttribute('style')});
+const n=Math.max(1,tb.rows.length-1),pa=$('pa');pa.className='pph';
+pa.innerHTML=`<div style="text-align:center;font-weight:700;font-size:10.5pt;line-height:1.35;margin-bottom:6px">${hd.innerHTML}</div>`+tb.outerHTML+(nt?`<div class="pnt">${nt.innerHTML}</div>`:'')+`<div class="sig"><div>Disediakan oleh:<hr>HASIDAH BINTI SARJU<br>Pen. Pegawai Farmasi U7<br>Jabatan Farmasi dan Bekalan</div><div>Disahkan oleh:<hr>PN. PERIANAIGEE MUNIANDY<br>Ketua Pegawai Farmasi U14<br>Jabatan Farmasi dan Bekalan</div></div>`;
+pa.style.setProperty('--rh',Math.min(13,Math.max(6,190/n)).toFixed(2)+'mm');window.print()}
+addEventListener('afterprint',()=>{const pa=$('pa');if(pa)pa.classList.remove('pph')});
+{const _prt8=prt;prt=function(){$('pa').classList.remove('pph');return _prt8.apply(this,arguments)}}
+{const _phv8=phView;phView=function(ed){const h=_phv8(ed);if(!(S.planRows||[]).length)return h;return '<div class="row" style="margin:6px 0"><span></span><button class="p" onclick="phPrt()">🖨️ Cetak / Export PDF</button></div>'+h}}
 
 /* v8.5.3: paparan tarikh DD/MM/YYYY (teks sahaja; nilai dalaman kekal ISO) */
 (function(){const fx=t=>typeof t=='string'?t.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3/$2/$1'):t;window.fdt=fx;
@@ -821,6 +844,6 @@ function chk(){try{if(!pb.parentNode)document.body.appendChild(pb);
  de.classList.toggle('e2e',on);if(on){de.style.setProperty('--e2t','32px');de.style.setProperty('--e2b',po?'48px':'0px')}
  window.__e2e={sa:!!sa,env:env,ih:innerHeight,sh:sh,gap:gap,on:on}}catch(e){}}
 chk();addEventListener('resize',chk);addEventListener('orientationchange',function(){setTimeout(chk,300)});
-var v=document.getElementById('ver');if(v)v.addEventListener('dblclick',function(){var x=window.__e2e||{};v.textContent='v8.8.7 '+(x.on?'E':'N')+' '+x.ih+'/'+x.sh+' s'+(x.sa?1:0)+' i'+x.env;setTimeout(function(){v.textContent='v8.8.7'},6000)});
+var v=document.getElementById('ver');if(v)v.addEventListener('dblclick',function(){var x=window.__e2e||{};v.textContent='v8.8.8 '+(x.on?'E':'N')+' '+x.ih+'/'+x.sh+' s'+(x.sa?1:0)+' i'+x.env;setTimeout(function(){v.textContent='v8.8.8'},6000)});
 })();
 </script></body></html>
