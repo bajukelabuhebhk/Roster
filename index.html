@@ -103,8 +103,21 @@ html.e2e nav{padding-bottom:var(--e2b)}
 #pa.pph .pnt{font-size:8.5pt;line-height:1.4;margin:6px 0;text-align:left}
 #pa.pph .sig div{width:auto;flex:0 0 auto}
 }
+</style><style id="v889">
+.pbt{width:100%;font-size:13.5px;table-layout:auto!important}.pbt td,.pbt th{text-align:center;padding:5px 2px;font-size:13.5px!important;width:auto!important}.pbt td:first-child{text-align:left}.pbt tr.tot td{font-weight:700;border-top:2px solid var(--b)}
+@media print{
+#pa.pbb table{table-layout:fixed;width:100%;font-size:10.5pt}
+#pa.pbb th{font-size:10pt;padding:4px 2px!important;text-align:center;white-space:normal}
+#pa.pbb td{height:var(--rh,8mm);padding:0 4px!important;text-align:center;white-space:nowrap;overflow:hidden;font-size:10.5pt;background:none!important;font-weight:400}
+#pa.pbb td:nth-child(2){text-align:left}
+#pa.pbb tr.tot td{font-weight:700}
+#pa.pbb tr:first-child th:nth-child(1){width:6%}#pa.pbb tr:first-child th:nth-child(2){width:28%}#pa.pbb tr:first-child th:nth-child(3){width:10%}#pa.pbb tr:first-child th:nth-child(4){width:12%}#pa.pbb tr:first-child th:nth-child(n+5){width:11%}
+#pa.pbb table.fx tr:first-child th:nth-child(1){width:5%}#pa.pbb table.fx tr:first-child th:nth-child(2){width:21%}#pa.pbb table.fx tr:first-child th:nth-child(3){width:7%}#pa.pbb table.fx tr:first-child th:nth-child(4){width:9%}#pa.pbb table.fx tr:first-child th:nth-child(5){width:9%}#pa.pbb table.fx tr:first-child th:nth-child(6){width:11%}#pa.pbb table.fx tr:first-child th:nth-child(n+7){width:9.5%}
+#pa.pbb .pnt{font-size:9pt;line-height:1.45;margin:8px 0;text-align:left}
+#pa.pbb .sig div{width:auto;flex:0 0 auto}
+}
 </style></head><body>
-<header><b id="ttl">Roster Farmasi</b><span id="ver" class="tag" style="margin:0 6px">v8.8.8</span><select id="usr" onchange="U=this.value;try{localStorage.setItem('u',U)}catch(e){};go(tab)"></select></header>
+<header><b id="ttl">Roster Farmasi</b><span id="ver" class="tag" style="margin:0 6px">v8.8.9</span><select id="usr" onchange="U=this.value;try{localStorage.setItem('u',U)}catch(e){};go(tab)"></select></header>
 <main id="v"></main><nav id="nv"></nav><div id="m"></div><div id="tl"><div id="tr"></div><div id="tp"></div><div id="ta"></div><div id="th">👆</div><div id="tc"></div></div><div id="pa"></div>
 <script>
 const DADM=['Hasidah','Afiq','Khairul','Zaharin'],ADM=DADM.slice(),MS=['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'],DN=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
@@ -666,6 +679,33 @@ pa.style.setProperty('--rh',Math.min(13,Math.max(6,190/n)).toFixed(2)+'mm');wind
 addEventListener('afterprint',()=>{const pa=$('pa');if(pa)pa.classList.remove('pph')});
 {const _prt8=prt;prt=function(){$('pa').classList.remove('pph');return _prt8.apply(this,arguments)}}
 {const _phv8=phView;phView=function(ed){const h=_phv8(ed);if(!(S.planRows||[]).length)return h;return '<div class="row" style="margin:6px 0"><span></span><button class="p" onclick="phPrt()">🖨️ Cetak / Export PDF</button></div>'+h}}
+/* v8.8.9: Beban PH setiap staf dari pelan yang disimpan (lihat + cetak) */
+function phBeban(yr){const HR={b:8.5,c:7,d:10,e:5},R0=(S.planRows||[]).filter(r=>String(r.ph_date).startsWith(yr)),y0=yr+'-01-01';
+const ns=new Set(R0.filter(r=>r.staff_name).map(r=>r.staff_name));S.staff.forEach(n=>{if(S.act?.[n]!==false&&!PAS.includes(n)&&!(S.last?.[n]&&S.last[n]<y0))ns.add(n)});
+const T={};ns.forEach(n=>T[n]={n,jam:0,hari:new Set(),b:0,c:0,d:0,e:0,f:S.fac?.[n]??1});
+R0.forEach(r=>{const t=T[r.staff_name];if(!t||!HR[r.slot])return;t.jam+=HR[r.slot]*(r.conditional?.5:1);t[r.slot]++;t.hari.add(r.ph_date)});
+const L=Object.values(T).map(t=>({...t,hari:t.hari.size,set:t.jam/(t.f||1)})).sort((a,b)=>b.jam-a.jam||a.n.localeCompare(b.n));
+const fx=L.some(t=>t.f!=1),v=L.map(t=>t.set),tot=L.reduce((a,t)=>a+t.jam,0);
+return{L,fx,tot,avg:L.length?tot/L.length:0,gap:v.length?Math.max(...v)-Math.min(...v):0,hasCond:R0.some(r=>r.conditional)}}
+const phJ=x=>(Math.round(x*10)/10).toString();
+function phBebanTbl(yr,pr){const o=phBeban(yr);
+let h;if(pr){h=`<table class="${o.fx?'fx':''}"><tr><th>BIL</th><th>NAMA</th><th>HARI</th><th>JAM</th>${o.fx?'<th>FAKTOR BEBAN</th><th>JAM SETARA</th>':''}<th>A&amp;E</th><th>FPD</th><th>FPL</th><th>FP</th></tr>`;
+o.L.forEach((t,i)=>{h+=`<tr><td>${i+1}</td><td>${t.n}</td><td>${t.hari}</td><td>${phJ(t.jam)}</td>${o.fx?`<td>${t.f}</td><td>${phJ(t.set)}</td>`:''}<td>${t.d}</td><td>${t.b}</td><td>${t.c}</td><td>${t.e}</td></tr>`})}
+else{h=`<table class="ph pbt"><tr><th style="text-align:left">Nama</th><th>Hari</th><th>Jam</th>${o.fx?'<th>Setara</th>':''}<th>A&amp;E</th><th>FPD</th><th>FPL</th><th>FP</th></tr>`;
+o.L.forEach(t=>{h+=`<tr><td>${t.n==U?`<span class="hl">${t.n}</span>`:t.n}${t.f!=1?`<div class="tag" style="font-size:11px">faktor ${t.f}</div>`:''}</td><td>${t.hari}</td><td><b>${phJ(t.jam)}</b></td>${o.fx?`<td>${phJ(t.set)}</td>`:''}<td>${t.d}</td><td>${t.b}</td><td>${t.c}</td><td>${t.e}</td></tr>`})}
+const sm=k=>o.L.reduce((a,t)=>a+t[k],0);
+h+=`<tr class="tot">${pr?'<td></td>':''}<td style="text-align:left">JUMLAH</td><td></td><td>${phJ(o.tot)}</td>${o.fx?(pr?'<td></td><td></td>':'<td></td>'):''}<td>${sm('d')}</td><td>${sm('b')}</td><td>${sm('c')}</td><td>${sm('e')}</td></tr></table>`;
+const nt=`Jam setiap tugas: A&amp;E 10 jam, FPD 8.5 jam, FPL 7 jam, FP (TPN) 5 jam.${o.hasCond?' Tugas pada hari "jika ada" (belum pasti) dikira separuh jam.':''}${o.fx?' Jam setara = jam ÷ faktor beban.':''} Dikira daripada jadual yang disimpan, termasuk pindaan.<br>Purata: <b>${phJ(o.avg)} jam</b> seorang. Jurang (tertinggi - terendah${o.fx?', jam setara':''}): <b>${phJ(o.gap)} jam</b>.`;
+return{h,nt,o}}
+function phBebanOpen(){const yr=PHY,x=phBebanTbl(yr,false);if(!x.o.L.length){alert('Tiada data beban.');return}
+M_(`<b style="font-size:19px">Beban PH ${yr}</b><div class="tag" style="margin:4px 0 8px">Jumlah tugas cuti umum setiap staf bagi tahun ${yr}.</div><div style="overflow-x:auto">${x.h}</div><div class="tag" style="text-align:left;margin-top:8px;line-height:1.45">${x.nt}</div><button class="p" style="width:100%;margin-top:10px" onclick="phBebanPrt()">🖨️ Cetak beban / Export PDF</button><button style="width:100%;margin-top:6px" onclick="cl()">Tutup</button>`)}
+function phBebanPrt(){const yr=PHY,x=phBebanTbl(yr,true);if(!x.o.L.length)return;const pa=$('pa');pa.className='pbb';
+pa.innerHTML=`<div style="text-align:center;font-weight:700;font-size:11pt;line-height:1.4;margin-bottom:8px">BEBAN TUGAS PENOLONG PEGAWAI FARMASI HARI KELEPASAN AM<br>JABATAN FARMASI DAN BEKALAN, HEBHK, KLUANG<br>TAHUN ${yr}</div>`+x.h+`<div class="pnt">${x.nt}</div><div class="sig"><div>Disediakan oleh:<hr>HASIDAH BINTI SARJU<br>Pen. Pegawai Farmasi U7<br>Jabatan Farmasi dan Bekalan</div><div>Disemak dan disahkan oleh:<hr>PN. PERIANAIGEE MUNIANDY<br>Ketua Pegawai Farmasi U14<br>Jabatan Farmasi dan Bekalan</div></div>`;
+pa.style.setProperty('--rh',Math.min(10,Math.max(6,170/(x.o.L.length+2))).toFixed(2)+'mm');window.print()}
+addEventListener('afterprint',()=>{const pa=$('pa');if(pa)pa.classList.remove('pbb')});
+{const _prt9=prt;prt=function(){$('pa').classList.remove('pbb');return _prt9.apply(this,arguments)}}
+{const _ppr9=phPrt;phPrt=function(){$('pa').classList.remove('pbb');return _ppr9.apply(this,arguments)}}
+{const _phv9=phView;phView=function(ed){const h=_phv9(ed);return h.replace('<span></span><button class="p" onclick="phPrt()">','<button onclick="phBebanOpen()">📊 Beban PH</button><button class="p" onclick="phPrt()">')}}
 
 /* v8.5.3: paparan tarikh DD/MM/YYYY (teks sahaja; nilai dalaman kekal ISO) */
 (function(){const fx=t=>typeof t=='string'?t.replace(/\b(\d{4})-(\d{2})-(\d{2})\b/g,'$3/$2/$1'):t;window.fdt=fx;
@@ -844,6 +884,6 @@ function chk(){try{if(!pb.parentNode)document.body.appendChild(pb);
  de.classList.toggle('e2e',on);if(on){de.style.setProperty('--e2t','32px');de.style.setProperty('--e2b',po?'48px':'0px')}
  window.__e2e={sa:!!sa,env:env,ih:innerHeight,sh:sh,gap:gap,on:on}}catch(e){}}
 chk();addEventListener('resize',chk);addEventListener('orientationchange',function(){setTimeout(chk,300)});
-var v=document.getElementById('ver');if(v)v.addEventListener('dblclick',function(){var x=window.__e2e||{};v.textContent='v8.8.8 '+(x.on?'E':'N')+' '+x.ih+'/'+x.sh+' s'+(x.sa?1:0)+' i'+x.env;setTimeout(function(){v.textContent='v8.8.8'},6000)});
+var v=document.getElementById('ver');if(v)v.addEventListener('dblclick',function(){var x=window.__e2e||{};v.textContent='v8.8.9 '+(x.on?'E':'N')+' '+x.ih+'/'+x.sh+' s'+(x.sa?1:0)+' i'+x.env;setTimeout(function(){v.textContent='v8.8.9'},6000)});
 })();
 </script></body></html>
